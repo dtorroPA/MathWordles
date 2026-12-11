@@ -13,7 +13,6 @@ A Wordle-style game for learning to classify polynomials. Students type a polyno
 | **Leading coef.** | The leading coefficient. Yellow means the sign is right. |
 | **End behavior** | Which way the left and right ends of the graph point (up or down) |
 | **y-intercept** | The constant term, (0, c) |
-| **x-intercepts** | Number of distinct real zeros |
 
 🟩 green = match · 🟨 yellow = close · ⬜ gray = not close. ↑/↓ means the mystery value is higher or lower.
 
@@ -21,7 +20,7 @@ Tap any guess to see a full breakdown: standard form, the reason for its end beh
 
 ## Modes
 
-- **Profile**: match all six features. Many different polynomials can win, which leads to good class discussions ("Is there another one that works?").
+- **Profile**: match all five features. Many different polynomials can win, which leads to good class discussions ("Is there another one that works?").
 - **Exact**: find the exact polynomial. You also get a higher/lower hint for each coefficient.
 - **Explore**: no mystery. Type any polynomial to see its analysis and graph, and compare up to 6 on one graph.
 

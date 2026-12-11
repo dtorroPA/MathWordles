@@ -125,8 +125,12 @@ button.small { border: 1px solid var(--border); background: var(--card); border-
 .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; display: inline-block; }
 .dot.target { background: var(--text); }
 
-.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
-@media (max-width: 560px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+@media (max-width: 560px) {
+  .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tiles .tile { grid-column: span 2; }
+  .tiles .tile:nth-child(n+4) { grid-column: span 3; }
+}
 .coef-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; align-items: stretch; }
 .coef-row .tile { flex: 1 1 56px; max-width: 90px; }
 .coef-cap { font-size: 11px; color: var(--muted); writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; }

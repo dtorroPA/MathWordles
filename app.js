@@ -174,8 +174,6 @@
     });
 
     tiles.push(numTile('yint', 'y-intercept', g.yInt, t.yInt, 3, P.fmtNum(g.yInt), `(0, ${P.fmtNum(g.yInt)})`, 'y-intercept'));
-    tiles.push(numTile('xint', 'x-intercepts', g.roots.length, t.roots.length, 1, String(g.roots.length),
-      g.roots.length === 1 ? 'point' : 'points', 'number of x-intercepts'));
 
     let coefs = null;
     if (state.mode === 'exact') {
@@ -381,7 +379,7 @@
     const lvl = state.puzzle === 'custom' ? '' : ` · ${LEVELS[state.level].label}`;
     const goal = state.mode === 'exact'
       ? `Find the exact mystery polynomial (degree ≤ ${state.maxDeg}).`
-      : 'Match all 6 features of the mystery polynomial.';
+      : 'Match all 5 features of the mystery polynomial.';
     const left = state.maxGuesses - state.guesses.length;
     let status;
     if (state.over) {
@@ -405,7 +403,7 @@
     const html = [];
     state.guesses.forEach((g, i) => {
       const coefRow = g.fb.coefs
-        ? `<div class="coef-row"><span class="coef-cap">Coefficients</span>${g.fb.coefs.map((t, j) => tileHTML(t, j + 6, g.fresh)).join('')}</div>`
+        ? `<div class="coef-row"><span class="coef-cap">Coefficients</span>${g.fb.coefs.map((t, j) => tileHTML(t, j + 5, g.fresh)).join('')}</div>`
         : '';
       html.push(`<div class="row${state.selected === i ? ' selected' : ''}${g.fb.won ? ' won' : ''}" data-row="${i}" tabindex="0" role="button" aria-label="Guess ${i + 1}: ${esc(g.a.standard)}. Show details.">
         <div class="row-head"><span class="dot" style="background:${g.color}"></span><span class="num">${i + 1}</span>
