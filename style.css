@@ -172,7 +172,7 @@ button.small { border: 1px solid var(--border); background: var(--card); border-
 .preview.err { color: var(--bad); }
 
 .keypad {
-  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; margin-top: 8px;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 8px;
 }
 .keypad button {
   border: 0; border-radius: 6px; background: var(--border); padding: 11px 0; font-size: 17px; font-weight: 600;
@@ -180,7 +180,8 @@ button.small { border: 1px solid var(--border); background: var(--card); border-
 }
 .keypad button:active { filter: brightness(.9); }
 .keypad .kx { font-family: Georgia, serif; font-style: italic; background: color-mix(in srgb, var(--accent) 22%, var(--border)); }
-.keypad .wide { grid-column: span 2; }
+.keypad .span3 { grid-column: span 3; }
+.keypad sup { font-size: 11px; font-style: normal; margin-left: 1px; }
 .keypad button.primary { background: var(--correct); color: #fff; }
 
 /* ---------- details / analysis ---------- */

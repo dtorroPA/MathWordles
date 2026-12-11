@@ -643,7 +643,8 @@
     } else {
       // avoid double spaces when stacking operators
       let ins = k;
-      if (ins.startsWith(' ') && (s === 0 || inp.value[s - 1] === ' ' || inp.value[s - 1] === '(')) ins = ins.trimStart();
+      if (ins.startsWith(' ') && (s === 0 || inp.value[s - 1] === '(')) ins = ins.trim(); // a leading sign: "-2x", not "- 2x"
+      else if (ins.startsWith(' ') && inp.value[s - 1] === ' ') ins = ins.trimStart();
       inp.value = inp.value.slice(0, s) + ins + inp.value.slice(e);
       inp.setSelectionRange(s + ins.length, s + ins.length);
     }
