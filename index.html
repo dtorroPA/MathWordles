@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polydle — the polynomial guessing game</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23538d4e'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='Georgia,serif' font-style='italic'>x²</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="btn-help" aria-label="How to play" title="How to play">?</button>
+    <h1>Poly<span>dle</span></h1>
+    <div class="topbar-right">
+      <button class="icon-btn" id="btn-stats" aria-label="Statistics" title="Statistics">📊</button>
+      <button class="icon-btn" id="btn-teacher" aria-label="Teacher tools" title="Teacher tools">🍎</button>
+    </div>
+  </header>
+
+  <nav class="controls" aria-label="Game options">
+    <div class="seg" id="seg-mode" role="radiogroup" aria-label="Mode">
+      <button data-value="profile" title="Match every feature of the mystery polynomial">Profile</button>
+      <button data-value="exact" title="Find the exact mystery polynomial">Exact</button>
+      <button data-value="explore" title="Type any polynomial and see it analyzed">Explore</button>
+    </div>
+    <div class="seg" id="seg-level" role="radiogroup" aria-label="Difficulty">
+      <button data-value="easy">Easy</button>
+      <button data-value="medium">Medium</button>
+      <button data-value="hard">Hard</button>
+    </div>
+    <div class="seg" id="seg-puzzle" role="radiogroup" aria-label="Puzzle">
+      <button data-value="daily">Daily</button>
+      <button data-value="practice">Practice</button>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="left">
+      <div id="game-info" class="game-info"></div>
+      <div id="board" class="board" aria-live="polite"></div>
+      <div id="explore" class="explore hidden"></div>
+
+      <form id="guess-form" class="guess-form" autocomplete="off">
+        <label for="guess-input" class="sr-only">Your polynomial</label>
+        <div class="input-row">
+          <input id="guess-input" type="text" inputmode="text" spellcheck="false"
+                 placeholder="Type a polynomial, e.g. 2x^3 - x + 4">
+          <button type="submit" id="btn-submit" class="primary">Guess</button>
+        </div>
+        <div id="preview" class="preview">&nbsp;</div>
+      </form>
+
+      <div class="keypad" id="keypad" aria-label="Math keypad">
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="x" class="kx">x</button><button data-k="x^2" class="kx">x²</button><button data-k="x^3" class="kx">x³</button>
+        <button data-k="back" class="wide" aria-label="Backspace">⌫</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k=" + ">+</button><button data-k=" - ">−</button><button data-k="^">^</button>
+        <button data-k="(">(</button><button data-k=")">)</button>
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="0">0</button><button data-k=".">.</button><button data-k="/">/</button>
+        <button data-k="enter" class="wide primary">Enter</button>
+      </div>
+      <div id="row-detail" class="row-detail hidden"></div>
+    </section>
+
+    <section class="right">
+      <div class="graph-card">
+        <div class="graph-head">
+          <h2>Graph</h2>
+          <div class="zoom">
+            <button id="zoom-in" aria-label="Zoom in" title="Zoom in">＋</button>
+            <button id="zoom-out" aria-label="Zoom out" title="Zoom out">－</button>
+            <button id="zoom-reset" aria-label="Reset zoom" title="Reset zoom">⟲</button>
+          </div>
+        </div>
+        <canvas id="graph" width="520" height="420" aria-label="Graph of your polynomials"></canvas>
+        <div id="legend" class="legend"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- How to play -->
+  <dialog id="dlg-help" class="dlg">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h2>How to play Polydle</h2>
+    <p>There is a <b>mystery polynomial</b>. Type a polynomial as your guess. Each guess is checked against the mystery polynomial, feature by feature.</p>
+    <div class="legend-tiles">
+      <div><span class="tile mini correct">3</span> <b>Green</b>: exact match.</div>
+      <div><span class="tile mini near">2 ↑</span> <b>Yellow</b>: close.</div>
+      <div><span class="tile mini wrong">5 ↓</span> <b>Gray</b>: not close.</div>
+      <div><b>↑</b> means the mystery value is <b>higher</b>. <b>↓</b> means it is <b>lower</b>.</div>
+    </div>
+    <h3>Modes</h3>
+    <ul>
+      <li><b>Profile</b>: win by matching <i>all six features</i>: number of terms, degree, leading coefficient, end behavior, y-intercept and number of x-intercepts. Many polynomials can win!</li>
+      <li><b>Exact</b>: find the exact polynomial. You also get a hint for every coefficient.</li>
+      <li><b>Explore</b>: type any polynomial and see a full analysis and graph. No mystery here.</li>
+    </ul>
+    <h3>The features</h3>
+    <table class="vocab">
+      <tr><th>Terms</th><td>1 monomial · 2 binomial · 3 trinomial · 4+ polynomial</td></tr>
+      <tr><th>Degree</th><td>0 constant · 1 linear · 2 quadratic · 3 cubic · 4 quartic · 5 quintic</td></tr>
+      <tr><th>Leading coef.</th><td>The number in front of the highest power of x.</td></tr>
+      <tr><th>End behavior</th><td>Where the graph goes at the far left and far right (up or down).</td></tr>
+      <tr><th>y-intercept</th><td>Where the graph crosses the y-axis: the constant term.</td></tr>
+      <tr><th>x-intercepts</th><td>How many different places the graph touches or crosses the x-axis.</td></tr>
+    </table>
+    <h3>End behavior cheat sheet</h3>
+    <table class="vocab eb">
+      <tr><th></th><th>Leading coef. &gt; 0</th><th>Leading coef. &lt; 0</th></tr>
+      <tr><th>Even degree</th><td>up · up&nbsp;&nbsp;∪</td><td>down · down&nbsp;&nbsp;∩</td></tr>
+      <tr><th>Odd degree</th><td>down · up&nbsp;&nbsp;↗</td><td>up · down&nbsp;&nbsp;↘</td></tr>
+    </table>
+    <h3>Typing polynomials</h3>
+    <p>Use <code>^</code> for exponents: <code>3x^4 - 2x^2 + 7</code>. You can also use factored form, like <code>(x-1)(x+2)^2</code>, fractions like <code>1/2x^2</code>, or the keypad. Your guess is simplified into standard form before it is checked.</p>
+    <p>Tap a guess to see a full breakdown of it.</p>
+  </dialog>
+
+  <!-- Stats / end of game -->
+  <dialog id="dlg-stats" class="dlg">
+    <button class="close" data-close aria-label="Close">×</button>
+    <div id="end-summary"></div>
+    <h2>Statistics <small id="stats-scope"></small></h2>
+    <div class="stats-row" id="stats-row"></div>
+    <h3>Guess distribution</h3>
+    <div id="dist" class="dist"></div>
+    <div class="dlg-actions" id="end-actions"></div>
+  </dialog>
+
+  <!-- Teacher -->
+  <dialog id="dlg-teacher" class="dlg">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h2>Teacher tools</h2>
+    <p>Make a puzzle with your own mystery polynomial and share the link with your class. The polynomial is hidden in the link, so students can't see it in the address bar.</p>
+    <label class="field">Mystery polynomial
+      <input id="t-poly" type="text" placeholder="e.g. -2x^3 + 4x - 1" spellcheck="false">
+    </label>
+    <div id="t-preview" class="preview">&nbsp;</div>
+    <div class="field-row">
+      <label class="field">Mode
+        <select id="t-mode"><option value="profile">Profile</option><option value="exact">Exact</option></select>
+      </label>
+      <label class="field">Guesses
+        <select id="t-guesses"><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>10</option></select>
+      </label>
+    </div>
+    <div class="dlg-actions">
+      <button id="t-make" class="primary">Create link</button>
+    </div>
+    <div id="t-out" class="t-out hidden">
+      <input id="t-link" type="text" readonly>
+      <button id="t-copy">Copy</button>
+      <a id="t-open" href="#" target="_blank" rel="noopener">Open</a>
+    </div>
+    <h3>Daily puzzle</h3>
+    <p>Everyone who opens <b>Daily</b> on the same day gets the same puzzle for each mode and difficulty, so the whole class can compare results.</p>
+  </dialog>
+
+  <script src="poly.js"></script>
+  <script src="graph.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
