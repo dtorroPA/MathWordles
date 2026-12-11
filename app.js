@@ -290,9 +290,17 @@
     }
   }
 
-  function giveUp() {
+  let giveUpArmed = 0;
+  function giveUp(btn) {
     if (state.over) return;
-    if (!confirm('Give up and reveal the mystery polynomial?')) return;
+    // two taps instead of confirm(), which some embedded viewers block
+    if (Date.now() - giveUpArmed > 4000) {
+      giveUpArmed = Date.now();
+      if (btn) btn.textContent = 'Tap again to reveal the answer';
+      setTimeout(() => { if (!state.over && btn && btn.isConnected) btn.textContent = 'Give up'; }, 4000);
+      return;
+    }
+    giveUpArmed = 0;
     state.over = true;
     state.won = false;
     recordResult();
@@ -722,7 +730,7 @@
       const a = ev.target.closest('[data-act]');
       if (!a) return;
       const act = a.dataset.act;
-      if (act === 'giveup') giveUp();
+      if (act === 'giveup') giveUp(a);
       else if (act === 'results') showEnd();
       else if (act === 'new') newGame({ fresh: true });
       else if (act === 'close-detail') { state.selected = -1; $('#row-detail').classList.add('hidden'); renderBoard(); drawGraph(); }
